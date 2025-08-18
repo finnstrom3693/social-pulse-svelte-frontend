@@ -1,59 +1,16 @@
 <!-- src/page/Home.svelte -->
 <script>
-  import { onMount } from 'svelte';
-  
-  // Microblog-specific data
-  const trendingPosts = [
-    {
-      id: 1,
-      username: "tech_enthusiast",
-      avatar: "https://via.placeholder.com/50x50/6c757d/ffffff?text=TE",
-      content: "Just discovered this amazing feature in our microblog platform! The new threaded conversations make discussions so much easier to follow. #productivity #tech",
-      likes: 142,
-      comments: 28,
-      time: "2h ago",
-      tags: ["tech", "productivity"]
-    },
-    {
-      id: 2,
-      username: "travel_lover",
-      avatar: "https://via.placeholder.com/50x50/6c757d/ffffff?text=TL",
-      content: "Sharing my favorite travel spots from this year's adventures. What places should I add to my list for next year? ✈️🌍",
-      likes: 89,
-      comments: 42,
-      time: "5h ago",
-      tags: ["travel", "adventure"]
-    },
-    {
-      id: 3,
-      username: "food_critic",
-      avatar: "https://via.placeholder.com/50x50/6c757d/ffffff?text=FC",
-      content: "The new vegan restaurant downtown is a game-changer! Their mushroom burger might just convert meat lovers. Full review coming soon...",
-      likes: 210,
-      comments: 56,
-      time: "1d ago",
-      tags: ["food", "vegan"]
-    }
-  ];
-  
-  const popularTags = [
-    { name: "technology", posts: 12500 },
-    { name: "travel", posts: 8420 },
-    { name: "food", posts: 7560 },
-    { name: "photography", posts: 6890 },
-    { name: "health", posts: 5430 },
-    { name: "books", posts: 4320 }
-  ];
-  
+  import { link } from 'svelte-spa-router';
+
   const features = [
     { icon: "lightning-charge", title: "Instant Publishing", description: "Share your thoughts in seconds with our streamlined posting interface" },
     { icon: "people", title: "Vibrant Community", description: "Connect with like-minded individuals across diverse interests" },
-    { icon: "hashtag", title: "Tag Discovery", description: "Find content you love through our powerful tagging system" },
+    { icon: "hash", title: "Tag Discovery", description: "Find content you love through our powerful tagging system" },
     { icon: "bell", title: "Custom Alerts", description: "Get notified about topics and people you care about" },
     { icon: "shield-check", title: "Safe Space", description: "Our moderation tools keep conversations respectful" },
     { icon: "phone", title: "Mobile Friendly", description: "Blog on the go with our optimized mobile experience" }
   ];
-  
+
   const stats = [
     { number: 50000, label: "Active Bloggers" },
     { number: 1200000, label: "Daily Posts" },
@@ -61,11 +18,6 @@
     { number: 95, label: "User Satisfaction", suffix: "%" }
   ];
 </script>
-
-<svelte:head>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
-  <title>MicroBlog - Share Your World</title>
-</svelte:head>
 
 <!-- Hero Section - Microblog Focus -->
 <section class="py-5" style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);">
@@ -75,10 +27,10 @@
         <h1 class="display-4 fw-bold mb-4">Share Your World</h1>
         <p class="lead mb-5">Join our community of thinkers, creators, and storytellers. Express yourself in 500 characters or less.</p>
         <div class="d-flex gap-3 justify-content-center flex-wrap">
-          <a href="/signup" class="btn btn-light btn-lg px-4">
+          <a href="/register" use:link class="btn btn-light btn-lg px-4">
             <i class="bi bi-pencil-square me-2"></i>Start Blogging
           </a>
-          <a href="#trending" class="btn btn-outline-light btn-lg px-4">
+          <a href="/login" use:link class="btn btn-outline-light btn-lg px-4">
             <i class="bi bi-compass me-2"></i>Explore Posts
           </a>
         </div>
@@ -136,10 +88,10 @@
     <h2 class="fw-bold mb-4">Ready to Join the Conversation?</h2>
     <p class="lead mb-5">Share your perspective with a global community of thinkers and creators.</p>
     <div class="d-flex gap-3 justify-content-center flex-wrap">
-      <a href="/signup" class="btn btn-primary btn-lg px-4">
+      <a href="/register" use:link class="btn btn-primary btn-lg px-4">
         <i class="bi bi-person-plus me-2"></i>Sign Up Free
       </a>
-      <a href="/explore" class="btn btn-outline-primary btn-lg px-4">
+      <a href="/login" use:link class="btn btn-outline-primary btn-lg px-4">
         <i class="bi bi-compass me-2"></i>Explore Posts
       </a>
     </div>
