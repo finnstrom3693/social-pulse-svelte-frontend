@@ -1,3 +1,4 @@
+<!-- src/page/Profile.svelte -->
 <script>
   import { onMount } from 'svelte';
   import { auth, api } from '../stores/auth.js';
@@ -10,6 +11,12 @@
   let error = '';
   let userIdInput = '';
   let currentViewedUserId = null;
+  let newPostContent = '';
+  let isSubmitting = false;
+  
+  // Edit post state
+  let editingPostId = null;
+  let editingPostContent = '';
 
   async function loadProfileData() {
     isLoading = true;
@@ -70,6 +77,88 @@
   function resetToMyPosts() {
     loadProfileData();
     userIdInput = '';
+  }
+
+  async function createPost() {
+    if (!newPostContent.trim()) return;
+
+    isSubmitting = true;
+    error = '';
+
+    try {
+      const response = await api.request('/posts/', {
+        method: 'POST',
+        body: { content: newPostContent },
+      });
+
+      posts = [response, ...posts]; // Add new post to the top of the list
+      newPostContent = '';
+    } catch (err) {
+      error = err.message || 'Failed to create post';
+    } finally {
+      isSubmitting = false;
+    }
+  }
+
+  // Start editing a post
+  function startEdit(post) {
+    editingPostId = post.id;
+    editingPostContent = post.content;
+  }
+
+  // Cancel editing
+  function cancelEdit() {
+    editingPostId = null;
+    editingPostContent = '';
+  }
+
+  // Save edited post
+  async function saveEdit() {
+    if (!editingPostContent.trim()) return;
+
+    isSubmitting = true;
+    error = '';
+
+    try {
+      const updatedPost = await api.request(`/posts/${editingPostId}`, {
+        method: 'PUT',
+        body: { content: editingPostContent },
+      });
+
+      // Update the post in the list
+      posts = posts.map(post => 
+        post.id === editingPostId ? updatedPost : post
+      );
+
+      // Reset editing state
+      editingPostId = null;
+      editingPostContent = '';
+    } catch (err) {
+      error = err.message || 'Failed to update post';
+    } finally {
+      isSubmitting = false;
+    }
+  }
+
+  // Delete a post
+  async function deletePost(postId) {
+    if (!confirm('Are you sure you want to delete this post?')) return;
+
+    isSubmitting = true;
+    error = '';
+
+    try {
+      await api.request(`/posts/${postId}`, {
+        method: 'DELETE',
+      });
+
+      // Remove the post from the list
+      posts = posts.filter(post => post.id !== postId);
+    } catch (err) {
+      error = err.message || 'Failed to delete post';
+    } finally {
+      isSubmitting = false;
+    }
   }
 
   onMount(() => {
@@ -135,6 +224,31 @@
         </form>
       </div>
 
+      {#if currentViewedUserId === null}
+        <div class="card shadow-sm mb-4">
+          <div class="card-body">
+            <h5 class="mb-3">📝 Create a New Post</h5>
+            <form on:submit|preventDefault={createPost}>
+              <textarea
+                class="form-control mb-2"
+                rows="3"
+                placeholder="What's on your mind?"
+                bind:value={newPostContent}
+                required
+              ></textarea>
+              <button type="submit" class="btn btn-primary" disabled={isSubmitting}>
+                {#if isSubmitting}
+                  <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                  Posting...
+                {:else}
+                  ➕ Post
+                {/if}
+              </button>
+            </form>
+          </div>
+        </div>
+      {/if}
+
       <!-- Posts Header -->
       <h5 class="mb-3">
         {#if currentViewedUserId !== null}
@@ -159,10 +273,61 @@
         <ul class="list-group">
           {#each posts as post}
             <li class="list-group-item">
-              <p class="mb-1">{post.content}</p>
-              <small class="text-muted">
-                {new Date(post.created_at).toLocaleString()}
-              </small>
+              {#if editingPostId === post.id}
+                <!-- Edit mode -->
+                <div class="mb-2">
+                  <textarea
+                    class="form-control"
+                    rows="3"
+                    bind:value={editingPostContent}
+                  ></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                  <button 
+                    class="btn btn-sm btn-success"
+                    on:click={saveEdit}
+                    disabled={isSubmitting}
+                  >
+                    {#if isSubmitting}
+                      <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                      Saving...
+                    {:else}
+                      💾 Save
+                    {/if}
+                  </button>
+                  <button 
+                    class="btn btn-sm btn-outline-secondary"
+                    on:click={cancelEdit}
+                    disabled={isSubmitting}
+                  >
+                    ❌ Cancel
+                  </button>
+                </div>
+              {:else}
+                <!-- View mode -->
+                <p class="mb-1">{post.content}</p>
+                <small class="text-muted">
+                  {new Date(post.created_at).toLocaleString()}
+                </small>
+                
+                {#if currentViewedUserId === null}
+                  <!-- Only show edit/delete for own posts -->
+                  <div class="mt-2 d-flex gap-2">
+                    <button 
+                      class="btn btn-sm btn-outline-primary"
+                      on:click={() => startEdit(post)}
+                    >
+                      ✏️ Edit
+                    </button>
+                    <button 
+                      class="btn btn-sm btn-outline-danger"
+                      on:click={() => deletePost(post.id)}
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
+                {/if}
+              {/if}
             </li>
           {/each}
         </ul>
