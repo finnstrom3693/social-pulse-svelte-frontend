@@ -24,9 +24,11 @@
     try {
       const verify = await api.verifyToken();
       const username = verify.user;
+      const user_id = verify.id;
 
       const stored = JSON.parse(localStorage.getItem('user') || '{}');
       user = {
+        id: user_id,
         username: username,
         email: stored.email || '',
       };
@@ -193,7 +195,7 @@
               ID: {#if currentViewedUserId !== null}
                 {viewedUser?.id}
               {:else}
-                (You)
+                {user?.id} <!-- Changed from "(You)" to show actual ID -->
               {/if}
             </small>
           </div>

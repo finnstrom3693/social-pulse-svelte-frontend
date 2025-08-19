@@ -1,6 +1,7 @@
 <script>
   import { auth } from '../stores/auth.js';
   import { onMount } from 'svelte';
+  import { link } from 'svelte-spa-router';
 
   let isAuthenticated = false;
   let username = '';
@@ -29,7 +30,7 @@
 
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
   <div class="container-fluid">
-    <a class="navbar-brand" href="#/">Social Pulse</a>
+    <a class="navbar-brand" href="/" use:link >Social Pulse</a>
     <button
       class="navbar-toggler"
       type="button"
@@ -48,13 +49,13 @@
         {#if !isAuthenticated}
         <span id="guest-menu" style="display: flex; gap: 10px;" class="d-flex">
           <li class="nav-item">
-            <a class="nav-link" href="#/">Home</a>
+            <a class="nav-link" href="/" use:link >Home</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#/login">Login</a>
+            <a class="nav-link" href="/login" use:link >Login</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" href="#/register">Register</a>
+            <a class="nav-link" href="/register" use:link >Register</a>
           </li>
         </span>
         {/if}
@@ -63,7 +64,10 @@
         {#if isAuthenticated}
         <span id="user-menu" style="display: flex; gap: 10px;" class="d-flex align-items-center">
           <li class="nav-item">
-            <a class="nav-link" href="#/profile">Profile</a>
+            <a class="nav-link" href="/profile" use:link >Profile</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/youtube-music" use:link >Youtube Music</a>
           </li>
           <li class="nav-item">
             <button class="btn btn-outline-danger btn-sm ms-2" on:click={logout}>Logout</button>
