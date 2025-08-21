@@ -64,6 +64,9 @@
         {#if isAuthenticated}
         <span id="user-menu" style="display: flex; gap: 10px;" class="d-flex align-items-center">
           <li class="nav-item">
+            <a class="nav-link" href="/explore" use:link >Explore</a>
+          </li>
+          <li class="nav-item">
             <a class="nav-link" href="/profile" use:link >Profile</a>
           </li>
           <li class="nav-item">

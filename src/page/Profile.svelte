@@ -12,11 +12,13 @@
   let userIdInput = '';
   let currentViewedUserId = null;
   let newPostContent = '';
+  let newPostImageUrl = '';   // <-- added
   let isSubmitting = false;
   
   // Edit post state
   let editingPostId = null;
   let editingPostContent = '';
+  let editingPostImageUrl = '';  // <-- added
 
   async function loadProfileData() {
     isLoading = true;
@@ -57,9 +59,7 @@
     posts = [];
 
     try {
-      // Fetch user info
       viewedUser = await api.request(`/users/${id}`);
-      // Fetch posts
       posts = await api.request(`/users/${id}/posts`);
       currentViewedUserId = id;
     } catch (err) {
@@ -82,7 +82,7 @@
   }
 
   async function createPost() {
-    if (!newPostContent.trim()) return;
+    if (!newPostContent.trim() && !newPostImageUrl.trim()) return;
 
     isSubmitting = true;
     error = '';
@@ -90,11 +90,15 @@
     try {
       const response = await api.request('/posts/', {
         method: 'POST',
-        body: { content: newPostContent },
+        body: { 
+          content: newPostContent,
+          image_url: newPostImageUrl || null
+        },
       });
 
-      posts = [response, ...posts]; // Add new post to the top of the list
+      posts = [response, ...posts];
       newPostContent = '';
+      newPostImageUrl = '';
     } catch (err) {
       error = err.message || 'Failed to create post';
     } finally {
@@ -102,21 +106,20 @@
     }
   }
 
-  // Start editing a post
   function startEdit(post) {
     editingPostId = post.id;
     editingPostContent = post.content;
+    editingPostImageUrl = post.image_url || '';
   }
 
-  // Cancel editing
   function cancelEdit() {
     editingPostId = null;
     editingPostContent = '';
+    editingPostImageUrl = '';
   }
 
-  // Save edited post
   async function saveEdit() {
-    if (!editingPostContent.trim()) return;
+    if (!editingPostContent.trim() && !editingPostImageUrl.trim()) return;
 
     isSubmitting = true;
     error = '';
@@ -124,17 +127,19 @@
     try {
       const updatedPost = await api.request(`/posts/${editingPostId}`, {
         method: 'PUT',
-        body: { content: editingPostContent },
+        body: { 
+          content: editingPostContent,
+          image_url: editingPostImageUrl || null
+        },
       });
 
-      // Update the post in the list
       posts = posts.map(post => 
         post.id === editingPostId ? updatedPost : post
       );
 
-      // Reset editing state
       editingPostId = null;
       editingPostContent = '';
+      editingPostImageUrl = '';
     } catch (err) {
       error = err.message || 'Failed to update post';
     } finally {
@@ -142,7 +147,6 @@
     }
   }
 
-  // Delete a post
   async function deletePost(postId) {
     if (!confirm('Are you sure you want to delete this post?')) return;
 
@@ -150,11 +154,7 @@
     error = '';
 
     try {
-      await api.request(`/posts/${postId}`, {
-        method: 'DELETE',
-      });
-
-      // Remove the post from the list
+      await api.request(`/posts/${postId}`, { method: 'DELETE' });
       posts = posts.filter(post => post.id !== postId);
     } catch (err) {
       error = err.message || 'Failed to delete post';
@@ -173,7 +173,7 @@
   <div class="row justify-content-center">
     <div class="col-md-8">
 
-      <!-- Profile Info Card -->
+      <!-- Profile Info -->
       <div class="card shadow-sm mb-4">
         <div class="card-body d-flex justify-content-between align-items-center">
           <div>
@@ -195,7 +195,7 @@
               ID: {#if currentViewedUserId !== null}
                 {viewedUser?.id}
               {:else}
-                {user?.id} <!-- Changed from "(You)" to show actual ID -->
+                {user?.id}
               {/if}
             </small>
           </div>
@@ -226,6 +226,7 @@
         </form>
       </div>
 
+      <!-- Create Post -->
       {#if currentViewedUserId === null}
         <div class="card shadow-sm mb-4">
           <div class="card-body">
@@ -236,11 +237,18 @@
                 rows="3"
                 placeholder="What's on your mind?"
                 bind:value={newPostContent}
-                required
               ></textarea>
+
+              <input
+                type="url"
+                class="form-control mb-2"
+                placeholder="Optional: Enter image URL"
+                bind:value={newPostImageUrl}
+              />
+
               <button type="submit" class="btn btn-primary" disabled={isSubmitting}>
                 {#if isSubmitting}
-                  <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                  <span class="spinner-border spinner-border-sm me-1"></span>
                   Posting...
                 {:else}
                   ➕ Post
@@ -251,7 +259,7 @@
         </div>
       {/if}
 
-      <!-- Posts Header -->
+      <!-- Posts -->
       <h5 class="mb-3">
         {#if currentViewedUserId !== null}
           📄 Posts by User ID: {currentViewedUserId}
@@ -260,12 +268,9 @@
         {/if}
       </h5>
 
-      <!-- Post List or Loading -->
       {#if isLoading}
         <div class="text-center py-4">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
-          </div>
+          <div class="spinner-border text-primary"></div>
         </div>
       {:else if error}
         <div class="alert alert-danger">{error}</div>
@@ -279,10 +284,17 @@
                 <!-- Edit mode -->
                 <div class="mb-2">
                   <textarea
-                    class="form-control"
+                    class="form-control mb-2"
                     rows="3"
                     bind:value={editingPostContent}
                   ></textarea>
+
+                  <input
+                    type="url"
+                    class="form-control"
+                    placeholder="Optional: Enter image URL"
+                    bind:value={editingPostImageUrl}
+                  />
                 </div>
                 <div class="d-flex gap-2">
                   <button 
@@ -291,7 +303,7 @@
                     disabled={isSubmitting}
                   >
                     {#if isSubmitting}
-                      <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                      <span class="spinner-border spinner-border-sm me-1"></span>
                       Saving...
                     {:else}
                       💾 Save
@@ -308,12 +320,14 @@
               {:else}
                 <!-- View mode -->
                 <p class="mb-1">{post.content}</p>
+                {#if post.image_url}
+                  <img src={post.image_url} alt="Post image" class="img-fluid rounded mb-2" />
+                {/if}
                 <small class="text-muted">
                   {new Date(post.created_at).toLocaleString()}
                 </small>
                 
                 {#if currentViewedUserId === null}
-                  <!-- Only show edit/delete for own posts -->
                   <div class="mt-2 d-flex gap-2">
                     <button 
                       class="btn btn-sm btn-outline-primary"
@@ -334,7 +348,6 @@
           {/each}
         </ul>
       {/if}
-
     </div>
   </div>
 </div>
