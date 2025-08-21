@@ -67,6 +67,9 @@
             <a class="nav-link" href="/profile" use:link >Profile</a>
           </li>
           <li class="nav-item">
+            <a class="nav-link" href="/messages" use:link >Messages</a>
+          </li>
+          <li class="nav-item">
             <a class="nav-link" href="/youtube-music" use:link >Youtube Music</a>
           </li>
           <li class="nav-item">
