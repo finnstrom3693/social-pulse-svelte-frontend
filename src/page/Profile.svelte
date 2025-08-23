@@ -323,6 +323,7 @@
                 {#if post.image_url}
                   <img src={post.image_url} alt="Post image" class="img-fluid rounded mb-2" />
                 {/if}
+                <br>
                 <small class="text-muted">
                   {new Date(post.created_at).toLocaleString()}
                 </small>

@@ -1,7 +1,7 @@
 <!-- src/page/Youtube-Music.svelte -->
 <script>
 let featured = {
-title: "Nobody Hero",
+title: "Nobodys Hero",
 artist: "finnstrom-t3e",
 videoId: "jtvJ_aF7MQ4"
 };
@@ -21,7 +21,7 @@ let musicPosts = [
 },
 {
     id: 3,
-    title: "Nobody Hero",
+    title: "Nobodys Hero",
     artist: "finnstrom-t3e",
     videoId: "jtvJ_aF7MQ4"
 }

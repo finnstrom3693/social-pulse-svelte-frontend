@@ -63,7 +63,8 @@ function createAuthStore() {
 export const auth = createAuthStore();
 
 export const api = {
-  baseUrl: 'http://localhost:8000',
+  // baseUrl: 'http://localhost:8000',
+  baseUrl: 'http://localhost:8080',
 
   // Enhanced getHeaders with credentials
   getHeaders(includeAuth = true) {
@@ -128,12 +129,19 @@ export const api = {
         auth: false,
         body: { email, password }
       });
+
+      // Make sure backend actually gave us what we need
+      if (!response.access_token) {
+        throw new Error(response.error || 'Invalid login response');
+      }
+
       return response;
     } catch (error) {
       console.error('Login failed:', error);
       throw new Error(error.message || 'Login failed. Please try again.');
     }
   },
+
 
   async register(email, username, password) {
     try {
